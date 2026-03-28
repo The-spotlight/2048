@@ -1,6 +1,7 @@
 var board = new Array();
 var added = new Array();
 var score = 0;
+var hasWon = false; // 标记是否已经显示过胜利提示
 
 $(document).ready(function() {
   newgame();
@@ -9,6 +10,10 @@ $(document).ready(function() {
 function newgame() {
   //初始化棋盘格
   inti();
+  //重置胜利状态
+  hasWon = false;
+  //移除之前的胜利提示（如果有）
+  $("#win").remove();
   //在随机两个格子生产数字
   generateOneNumber();
   generateOneNumber();
@@ -110,6 +115,10 @@ function generateOneNumber() {
   //在随机位置显示随机数字
   board[randx][randy] = randNumber;
   showNumberWithAnimation(randx, randy, randNumber);
+  
+  // 检查是否胜利
+  isWin();
+  
   return true;
 }
 //事件相应事件
@@ -154,6 +163,38 @@ function isGameOver() {
 
 function gameOver() {
   $("#gameOver").css("display", "block");
+}
+
+function isWin() {
+  // 检查棋盘上是否有2048
+  for (var i = 0; i < 4; i++) {
+    for (var j = 0; j < 4; j++) {
+      if (board[i][j] == 2048) {
+        showWin();
+        return;
+      }
+    }
+  }
+}
+
+function showWin() {
+  if (!hasWon) { // 只在第一次达到2048时显示胜利提示
+    // 创建胜利提示元素，跟GAME OVER样式类似
+    $("body").append('<div id = "win">YOU WIN!</div>');
+    // 动态设置样式，与GAME OVER保持一致
+    $("#win").css({
+      "background-color": "black",
+      "color": "white",
+      "font-family": "Arial, Helvetica, sans-serif",
+      "font-size": "60px",
+      "position": "absolute",
+      "top": "45%",
+      "left": "44%",
+      "width": "250px",
+      "text-align": "center"
+    }).hide().fadeIn(400); // 使用jQuery的fadeIn实现淡入动画
+    hasWon = true;
+  }
 }
 
 function isAddedArray() {
