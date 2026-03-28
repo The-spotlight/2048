@@ -1,6 +1,7 @@
 var board = new Array();
 var added = new Array();
 var score = 0;
+var hasWon = false;
 
 $(document).ready(function() {
   newgame();
@@ -16,8 +17,26 @@ function newgame() {
 
 function inti() {
   score = 0;
+  hasWon = false;
   document.getElementById("score").innerHTML = score;
   $("#gameOver").css("display", "none");
+  if ($("#gameWin").length === 0) {
+    $("body").append('<div id = "gameWin">YOU WIN!</div>');
+    $("#gameWin").css({
+      "background-color": "black",
+      "color": "white",
+      "font-family": "Arial, Helvetica, sans-serif",
+      "font-size": "60px",
+      "position": "absolute",
+      "top": "45%",
+      "left": "44%",
+      "width": "250px",
+      "text-align": "center",
+      "display": "none"
+    });
+  } else {
+    $("#gameWin").css("display", "none");
+  }
   for (var i = 0; i < 4; i++)
     for (var j = 0; j < 4; j++) {
       var gridCell = $("#grid-cell-" + i + "-" + j);
@@ -110,6 +129,7 @@ function generateOneNumber() {
   //在随机位置显示随机数字
   board[randx][randy] = randNumber;
   showNumberWithAnimation(randx, randy, randNumber);
+  isWin();
   return true;
 }
 //事件相应事件
@@ -154,6 +174,21 @@ function isGameOver() {
 
 function gameOver() {
   $("#gameOver").css("display", "block");
+}
+
+function isWin() {
+  if (hasWon) return;
+  for (var i = 0; i < 4; i++)
+    for (var j = 0; j < 4; j++)
+      if (board[i][j] == 2048) {
+        hasWon = true;
+        win();
+        return;
+      }
+}
+
+function win() {
+  $("#gameWin").fadeIn();
 }
 
 function isAddedArray() {
