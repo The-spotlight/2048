@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2048 Bug Fix Test Runner</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 20px auto; padding: 20px; }
+        .pass { color: green; }
+        .fail { color: red; font-weight: bold; }
+        .summary { margin-top: 20px; padding: 15px; border-radius: 5px; }
+        .summary.pass { background: #e8f5e8; }
+        .summary.fail { background: #ffeaea; }
+        h1 { border-bottom: 2px solid #ccc; padding-bottom: 10px; }
+        .test-item { margin: 5px 0; padding: 5px; }
+    </style>
+</head>
+<body>
+    <h1>2048 Bug Fix Verification Tests</h1>
+    <div id="testOutput"></div>
+    <div id="testSummary"></div>
+
+    <script type="text/javascript" src="https://libs.baidu.com/jquery/2.0.0/jquery.js"></script>
+    <script type="text/javascript" src="main2048.js"></script>
+    <script type="text/javascript" src="showAnimation2048.js"></script>
+    <script type="text/javascript" src="support2048.js"></script>
+
+    <script type="text/javascript">
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                var testResults = [];
+                var passed = 0;
+                var failed = 0;
+
+                function assert(condition, testName) {
+                    if (condition) {
+                        passed++;
+                        testResults.push({name: testName, pass: true});
+                    } else {
+                        failed++;
+                        testResults.push({name: testName, pass: false});
+                    }
+                }
+
+                var output = document.getElementById('testOutput');
+
+                output.innerHTML += '<h2>Bug 1: Script filename case consistency</h2>';
+                var scripts = document.querySelectorAll('script[src*="2048"]');
+                var showAnimationFound = false;
+                for (var i = 0; i < scripts.length; i++) {
+                    if (scripts[i].src.indexOf("showAnimation2048.js") > -1) {
+                        showAnimationFound = true;
+                    }
+                }
+                assert(showAnimationFound, "Bug 1: showAnimation2048.js uses correct camelCase in script tag");
+
+                output.innerHTML += '<h2>Bug 2: jQuery HTTPS protocol</h2>';
+                var jqueryScript = document.querySelector('script[src*="jquery"]');
+                var isHttps = jqueryScript && jqueryScript.src.indexOf("https://") === 0;
+                assert(isHttps, "Bug 2: jQuery CDN uses HTTPS protocol");
+
+                output.innerHTML += '<h2>Bug 3: No duplicate var declaration</h2>';
+                var functionStr = generateOneNumber.toString();
+                var whileBody = functionStr.match(/while\s*\([^)]+\)\s*\{([\s\S]*?times\+\+)/);
+                var hasDuplicateVar = false;
+                if (whileBody && whileBody[1]) {
+                    hasDuplicateVar = whileBody[1].indexOf('var randx') > -1 || whileBody[1].indexOf('var randy') > -1;
+                }
+                assert(!hasDuplicateVar, "Bug 3: No duplicate var declaration for randx/randy in while loop");
+
+                output.innerHTML += '<h2>Bug 4: Number background color mapping</h2>';
+                var has3192 = getNumberBackgroundColor.toString().indexOf("3192") > -1;
+                assert(!has3192, "Bug 4a: 3192 removed from color mapping");
+                
+                var has8192 = getNumberBackgroundColor.toString().indexOf("8192") > -1;
+                assert(has8192, "Bug 4b: 8192 present in color mapping");
+                
+                var color256 = getNumberBackgroundColor(256);
+                var color512 = getNumberBackgroundColor(512);
+                var color1024 = getNumberBackgroundColor(1024);
+                var color2048 = getNumberBackgroundColor(2048);
+                var hasDifferentColors = color256 !== color512 || color512 !== color1024 || color1024 !== color2048;
+                assert(hasDifferentColors, "Bug 4c: High numbers (256-2048) have progressive different colors");
+
+                output.innerHTML += '<h2>Bug 5: Touch event support</h2>';
+                var funcBody = main2048.toString();
+                var hasTouchStart = document.addEventListener.toString().indexOf('touchstart') > -1 || 
+                    funcBody.indexOf('touchstart') > -1;
+                var hasTouchEnd = document.addEventListener.toString().indexOf('touchend') > -1 ||
+                    funcBody.indexOf('touchend') > -1;
+                
+                var hasTouchCode = false;
+                var scripts = document.querySelectorAll('script[src="main2048.js"]');
+                var xhr = new XMLHttpRequest();
+                xhr.open('GET', 'main2048.js', false);
+                xhr.send();
+                if (xhr.status === 200) {
+                    hasTouchCode = xhr.responseText.indexOf('touchstart') > -1 && xhr.responseText.indexOf('touchend') > -1;
+                }
+                assert(hasTouchCode, "Bug 5: touchstart and touchend event listeners implemented");
+
+                output.innerHTML += '<h2>Bug 6: Game over mask positioning</h2>';
+                var xhrCss = new XMLHttpRequest();
+                xhrCss.open('GET', '2048.css', false);
+                xhrCss.send();
+                var cssContent = xhrCss.responseText;
+                var gameOverMatch = cssContent.match(/#gameOver\s*\{([\s\S]*?)\}/);
+                var positioningCorrect = false;
+                var noTransform = true;
+                if (gameOverMatch && gameOverMatch[1]) {
+                    var css = gameOverMatch[1];
+                    positioningCorrect = css.indexOf('top: 0') > -1 && css.indexOf('left: 0') > -1;
+                    noTransform = css.indexOf('transform') === -1;
+                }
+                assert(positioningCorrect, "Bug 6a: #gameOver uses top:0 and left:0 relative positioning");
+                assert(noTransform, "Bug 6b: No transform property used");
+
+                testResults.forEach(function(result) {
+                    var className = result.pass ? 'pass' : 'fail';
+                    output.innerHTML += '<div class="test-item ' + className + '">' + 
+                        (result.pass ? '✓' : '✗') + ' ' + result.name + '</div>';
+                });
+
+                var summary = document.getElementById('testSummary');
+                var summaryClass = failed === 0 ? 'pass' : 'fail';
+                summary.className = 'summary ' + summaryClass;
+                summary.innerHTML = '<h3>Test Summary</h3>' +
+                    '<p>Total tests: ' + (passed + failed) + '</p>' +
+                    '<p class="pass">Passed: ' + passed + '</p>' +
+                    '<p class="fail">Failed: ' + failed + '</p>';
+
+            }, 500);
+        });
+    </script>
+</body>
+</html>

@@ -91,8 +91,8 @@ function generateOneNumber() {
   while (times < 50) {
     if (board[randx][randy] == 0) break;
 
-    var randx = parseInt(Math.floor(Math.random() * 4));
-    var randy = parseInt(Math.floor(Math.random() * 4));
+    randx = parseInt(Math.floor(Math.random() * 4));
+    randy = parseInt(Math.floor(Math.random() * 4));
 
     times++;
   }
@@ -144,6 +144,65 @@ $(document).keydown(function(event) {
       }
       break;
   }
+});
+
+//触摸滑动支持
+var startX = 0;
+var startY = 0;
+var endX = 0;
+var endY = 0;
+
+document.addEventListener("touchstart", function(event) {
+  startX = event.touches[0].pageX;
+  startY = event.touches[0].pageY;
+  event.preventDefault();
+});
+
+document.addEventListener("touchmove", function(event) {
+  event.preventDefault();
+});
+
+document.addEventListener("touchend", function(event) {
+  endX = event.changedTouches[0].pageX;
+  endY = event.changedTouches[0].pageY;
+
+  var deltaX = endX - startX;
+  var deltaY = endY - startY;
+
+  if (Math.abs(deltaX) < 50 && Math.abs(deltaY) < 50) {
+    return;
+  }
+
+  if (Math.abs(deltaX) > Math.abs(deltaY)) {
+    if (deltaX > 0) {
+      if (moveRight()) {
+        getScore();
+        generateOneNumber();
+        setTimeout("isGameOver()", 400);
+      }
+    } else {
+      if (moveLeft()) {
+        getScore();
+        generateOneNumber();
+        setTimeout("isGameOver()", 400);
+      }
+    }
+  } else {
+    if (deltaY > 0) {
+      if (moveDown()) {
+        getScore();
+        generateOneNumber();
+        setTimeout("isGameOver()", 400);
+      }
+    } else {
+      if (moveUp()) {
+        getScore();
+        generateOneNumber();
+        setTimeout("isGameOver()", 400);
+      }
+    }
+  }
+  event.preventDefault();
 });
 
 function isGameOver() {
