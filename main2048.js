@@ -1,6 +1,8 @@
 var board = new Array();
 var added = new Array();
 var score = 0;
+var previousBoard = null;
+var previousScore = 0;
 
 $(document).ready(function() {
   newgame();
@@ -14,9 +16,38 @@ function newgame() {
   generateOneNumber();
 }
 
+function saveSnapshot() {
+  previousBoard = new Array();
+  for (var i = 0; i < 4; i++) {
+    previousBoard[i] = new Array();
+    for (var j = 0; j < 4; j++) {
+      previousBoard[i][j] = board[i][j];
+    }
+  }
+  previousScore = score;
+}
+
+function undo() {
+  if (previousBoard === null) {
+    return;
+  }
+  for (var i = 0; i < 4; i++) {
+    for (var j = 0; j < 4; j++) {
+      board[i][j] = previousBoard[i][j];
+    }
+  }
+  score = previousScore;
+  previousBoard = null;
+  document.getElementById("score").innerHTML = score;
+  updateBoardView();
+  $("#gameOver").css("display", "none");
+}
+
 function inti() {
   score = 0;
   document.getElementById("score").innerHTML = score;
+  updateBestScore();
+  previousBoard = null;
   $("#gameOver").css("display", "none");
   for (var i = 0; i < 4; i++)
     for (var j = 0; j < 4; j++) {
@@ -233,6 +264,7 @@ function moveLeft() {
     return false;
   }
 
+  saveSnapshot();
   isAddedArray();
   //真正的moveLeft函数标准
   for (var i = 0; i < 4; i++)
@@ -281,6 +313,7 @@ function moveLeft() {
 function moveRight() {
   if (!canMoveRight(board)) return false;
 
+  saveSnapshot();
   isAddedArray();
 
   for (var i = 0; i < 4; i++)
@@ -323,6 +356,7 @@ function moveUp() {
     return false;
   }
 
+  saveSnapshot();
   isAddedArray();
 
   for (var j = 0; j < 4; j++)
@@ -365,6 +399,7 @@ function moveDown() {
     return false;
   }
 
+  saveSnapshot();
   isAddedArray();
 
   for (var j = 0; j < 4; j++)

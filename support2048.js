@@ -58,6 +58,24 @@ function gerNumberColor(number) {
 
 function getScore() {
   document.getElementById("score").innerHTML = score;
+  updateBestScore();
+}
+
+function getBestScore() {
+  var bestScore = localStorage.getItem("bestScore");
+  return bestScore ? parseInt(bestScore) : 0;
+}
+
+function updateBestScore() {
+  var bestScore = getBestScore();
+  if (score > bestScore) {
+    localStorage.setItem("bestScore", score);
+    bestScore = score;
+  }
+  var bestScoreElement = document.getElementById("bestScore");
+  if (bestScoreElement) {
+    bestScoreElement.innerHTML = bestScore;
+  }
 }
 
 //在随机生产数字的时候判断16宫格中是否还有空间
