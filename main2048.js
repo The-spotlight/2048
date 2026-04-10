@@ -1,17 +1,47 @@
 var board = new Array();
 var added = new Array();
 var score = 0;
+var historyBoard = null;
+var historyScore = 0;
 
 $(document).ready(function() {
   newgame();
 });
 
 function newgame() {
-  //初始化棋盘格
+  historyBoard = null;
+  historyScore = 0;
+  initBestScore();
   inti();
-  //在随机两个格子生产数字
   generateOneNumber();
   generateOneNumber();
+}
+
+function saveSnapshot() {
+  historyBoard = new Array();
+  for (var i = 0; i < 4; i++) {
+    historyBoard[i] = new Array();
+    for (var j = 0; j < 4; j++) {
+      historyBoard[i][j] = board[i][j];
+    }
+  }
+  historyScore = score;
+}
+
+function undo() {
+  if (historyBoard === null) {
+    return;
+  }
+  for (var i = 0; i < 4; i++) {
+    for (var j = 0; j < 4; j++) {
+      board[i][j] = historyBoard[i][j];
+    }
+  }
+  score = historyScore;
+  historyBoard = null;
+  document.getElementById("score").innerHTML = score;
+  $("#gameOver").css("display", "none");
+  updateBoardView();
 }
 
 function inti() {
@@ -227,12 +257,11 @@ function isAddedArray() {
 }
 
 function moveLeft() {
-  //更多的细节信息
-  //判断格子是否能够向左移动
   if (!canMoveLeft(board)) {
     return false;
   }
 
+  saveSnapshot();
   isAddedArray();
   //真正的moveLeft函数标准
   for (var i = 0; i < 4; i++)
@@ -281,6 +310,7 @@ function moveLeft() {
 function moveRight() {
   if (!canMoveRight(board)) return false;
 
+  saveSnapshot();
   isAddedArray();
 
   for (var i = 0; i < 4; i++)
@@ -323,6 +353,7 @@ function moveUp() {
     return false;
   }
 
+  saveSnapshot();
   isAddedArray();
 
   for (var j = 0; j < 4; j++)
@@ -365,6 +396,7 @@ function moveDown() {
     return false;
   }
 
+  saveSnapshot();
   isAddedArray();
 
   for (var j = 0; j < 4; j++)
