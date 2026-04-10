@@ -56,8 +56,30 @@ function gerNumberColor(number) {
   return "white";
 }
 
+function getBestScore() {
+  var bestScore = localStorage.getItem("bestScore2048");
+  if (bestScore === null) {
+    return 0;
+  }
+  return parseInt(bestScore);
+}
+
+function setBestScore(newScore) {
+  var currentBest = getBestScore();
+  if (newScore > currentBest) {
+    localStorage.setItem("bestScore2048", newScore);
+    document.getElementById("bestScore").innerHTML = newScore;
+  }
+}
+
+function initBestScore() {
+  var bestScore = getBestScore();
+  document.getElementById("bestScore").innerHTML = bestScore;
+}
+
 function getScore() {
   document.getElementById("score").innerHTML = score;
+  setBestScore(score);
 }
 
 //在随机生产数字的时候判断16宫格中是否还有空间

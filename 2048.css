@@ -11,11 +11,29 @@ header h1 {
   font-weight: bold;
 }
 
-header #newgamebutton {
-  display: block;
+header .score-container {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
   margin: 20px auto;
+}
 
-  width: 101px; /*比教程要多 1px*/
+header .score-container p {
+  font-family: Arial;
+  font-size: 25px;
+  margin: 0;
+}
+
+header .button-container {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin: 20px auto;
+}
+
+header #newgamebutton,
+header #undobutton {
+  display: block;
   padding: 10px 10px;
   background-color: #8f7a66;
 
@@ -25,14 +43,9 @@ header #newgamebutton {
   border-radius: 10px;
   text-decoration: none;
 }
-header #newgamebutton:hover {
+header #newgamebutton:hover,
+header #undobutton:hover {
   background-color: #9f8b77;
-}
-
-header p1 {
-  font-family: Arial;
-  font-size: 25px;
-  margin: 20px auto;
 }
 #grid-container {
   width: 460px;
