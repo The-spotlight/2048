@@ -28,22 +28,22 @@ function getNumberBackgroundColor(number) {
       return "#253acd";
       break;
     case 256:
-      return "#eee4da";
+      return "#edcc62";
       break;
     case 512:
-      return "#eee4da";
+      return "#edc950";
       break;
     case 1024:
-      return "#eee4da";
+      return "#edc53f";
       break;
     case 2048:
-      return "#eee4da";
+      return "#edc22e";
       break;
     case 4096:
-      return "#eee4da";
+      return "#3c3a32";
       break;
-    case 3192:
-      return "#eee4da";
+    case 8192:
+      return "#3c3a32";
       break;
   }
 
