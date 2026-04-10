@@ -1,8 +1,12 @@
 var board = new Array();
 var added = new Array();
 var score = 0;
+var undoBoard = null;
+var undoScore = 0;
+var hasUndoData = false;
 
 $(document).ready(function() {
+  initBestScore();
   newgame();
 });
 
@@ -226,12 +230,58 @@ function isAddedArray() {
   }
 }
 
+function saveUndoSnapshot() {
+  //保存当前棋盘状态和分数，用于撤销
+  undoBoard = new Array();
+  for (var i = 0; i < 4; i++) {
+    undoBoard[i] = new Array();
+    for (var j = 0; j < 4; j++) {
+      undoBoard[i][j] = board[i][j];
+    }
+  }
+  undoScore = score;
+  hasUndoData = true;
+}
+
+function undo() {
+  //撤销上一步移动
+  if (!hasUndoData || undoBoard === null) {
+    return false;
+  }
+
+  //恢复棋盘状态
+  for (var i = 0; i < 4; i++) {
+    for (var j = 0; j < 4; j++) {
+      board[i][j] = undoBoard[i][j];
+    }
+  }
+
+  //恢复分数
+  score = undoScore;
+  document.getElementById("score").innerHTML = score;
+
+  //清除撤销数据，防止连续撤销
+  hasUndoData = false;
+  undoBoard = null;
+
+  //刷新视图
+  updateBoardView();
+
+  //隐藏游戏结束提示（如果存在）
+  $("#gameOver").css("display", "none");
+
+  return true;
+}
+
 function moveLeft() {
   //更多的细节信息
   //判断格子是否能够向左移动
   if (!canMoveLeft(board)) {
     return false;
   }
+
+  //保存快照供撤销使用
+  saveUndoSnapshot();
 
   isAddedArray();
   //真正的moveLeft函数标准
@@ -281,6 +331,9 @@ function moveLeft() {
 function moveRight() {
   if (!canMoveRight(board)) return false;
 
+  //保存快照供撤销使用
+  saveUndoSnapshot();
+
   isAddedArray();
 
   for (var i = 0; i < 4; i++)
@@ -323,6 +376,9 @@ function moveUp() {
     return false;
   }
 
+  //保存快照供撤销使用
+  saveUndoSnapshot();
+
   isAddedArray();
 
   for (var j = 0; j < 4; j++)
@@ -364,6 +420,9 @@ function moveDown() {
   if (!canMoveDown(board)) {
     return false;
   }
+
+  //保存快照供撤销使用
+  saveUndoSnapshot();
 
   isAddedArray();
 
