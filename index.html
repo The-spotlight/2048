@@ -20,7 +20,17 @@
     <header>
       <h1>2048</h1>
       <a href="javascript:newgame()" id = "newgamebutton">New Game</a>
-      <p>score: <span id = "score">0</span></p>
+      <a href="javascript:undo()" id = "undobutton">Undo</a>
+      <div class="score-container">
+        <div class="score-box">
+          <span class="score-label">Score</span>
+          <span id = "score">0</span>
+        </div>
+        <div class="score-box">
+          <span class="score-label">Best</span>
+          <span id = "bestScore">0</span>
+        </div>
+      </div>
     </header>
     <div id = "grid-container">
       <div class="grid-cell" id="grid-cell-0-0"></div>
