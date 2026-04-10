@@ -16,34 +16,34 @@ function getNumberBackgroundColor(number) {
       return "#f2b179";
       break;
     case 16:
-      return "#ae3233";
+      return "#f59563";
       break;
     case 32:
-      return "#324dca";
+      return "#f67c5f";
       break;
     case 64:
-      return "#423abd";
+      return "#f65e3b";
       break;
     case 128:
-      return "#253acd";
+      return "#edcf72";
       break;
     case 256:
-      return "#eee4da";
+      return "#edcc61";
       break;
     case 512:
-      return "#eee4da";
+      return "#edc850";
       break;
     case 1024:
-      return "#eee4da";
+      return "#edc53f";
       break;
     case 2048:
-      return "#eee4da";
+      return "#edc22e";
       break;
     case 4096:
-      return "#eee4da";
+      return "#3c3a32";
       break;
-    case 3192:
-      return "#eee4da";
+    case 8192:
+      return "#3c3a32";
       break;
   }
 
